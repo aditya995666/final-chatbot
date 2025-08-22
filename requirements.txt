@@ -1,6 +1,6 @@
 Flask==2.3.3
 waitress==2.1.2
-pandas==2.2.2 --only-binary=:all:
+pandas==2.2.3 --only-binary=:all:
 openpyxl==3.1.2
 nltk==3.8.1
 sentence-transformers==2.2.2
