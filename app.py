@@ -40,7 +40,7 @@ print("Loading model... please wait")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 query_embeddings = model.encode(query_list, convert_to_tensor=True)
 print(" Model loaded!")
-
+# test
 app = Flask(__name__)
 # Simple chatbot logic
 def chatbot_response(user_input):
