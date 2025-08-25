@@ -20,13 +20,11 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text).strip() # remove extra spaces
     return ' '.join([w for w in text.split() if w not in stop_words])
 
-# Load dataset
 try:
     df = pd.read_excel("Chatbot_dataset.xlsx")
 except FileNotFoundError:
     raise Exception("❌ Chatbot_dataset.xlsx not found. Please upload it to your project folder.")
 
-# Clean intents
 df = df[~df['Intent'].str.startswith('Generated_Intent')]
 df['Intent'] = df['Intent'].replace({
     r'^Greeting\d*$': 'Greeting',
@@ -34,15 +32,14 @@ df['Intent'] = df['Intent'].replace({
 }, regex=True)
 df['CleanedQuery'] = df['Query'].astype(str).apply(clean_text)
 
-# Responses dictionary
 responses = df.groupby('Intent')['Response'].first().to_dict()
 query_list = df['CleanedQuery'].tolist()
 intent_list = df['Intent'].tolist()
 
-print("⏳ Loading model... please wait")
+print("Loading model... please wait")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 query_embeddings = model.encode(query_list, convert_to_tensor=True)
-print("✅ Model loaded!")
+print(" Model loaded!")
 
 app = Flask(__name__)
 
