@@ -66,6 +66,6 @@ def get_answer():
         response = responses.get(intent, "Please ask me a correct question.")
 
     return jsonify({"intent": intent, "answer": response})
-
+# test
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=True)
