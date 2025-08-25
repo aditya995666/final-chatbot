@@ -42,26 +42,15 @@ query_embeddings = model.encode(query_list, convert_to_tensor=True)
 print(" Model loaded!")
 
 app = Flask(__name__)
-
-@app.route("/get_answer", methods=["POST"])
-def get_answer():
-    data = request.json or {}
-    user_query = str(data.get("query", "")).strip()
-    if not user_query:
-        return jsonify({"intent": None, "answer": "Please enter a question."})
-
-    cleaned = clean_text(user_query)
-    user_embedding = model.encode(cleaned, convert_to_tensor=True)
-    scores = util.cos_sim(user_embedding, query_embeddings)[0]
-
-    best_idx = scores.argmax().item()
-    best_score = scores[best_idx].item()
-    intent = intent_list[best_idx]
-
-    threshold = 0.65
-    if best_score < threshold:
-        response = "Please ask me a correct question."
-        intent = "Unknown"
+# Simple chatbot logic
+def chatbot_response(user_input):
+    user_input = user_input.lower()
+    if "hello" in user_input:
+        return "Hi there! How can I help you today?"
+    elif "bye" in user_input:
+        return "Goodbye! Have a great day!"
+    elif "help" in user_input:
+        return "Sure, I'm here to help! What do you need?"
     else:
         response = responses.get(intent, "Please ask me a correct question.")
 
