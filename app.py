@@ -33,7 +33,19 @@ RELOAD_SECONDS = int(os.getenv("RELOAD_SECONDS", "0"))        # 0 = no periodic 
 # ---------------------------------------------------
 
 app = Flask(__name__)
+from flask import Flask, request, jsonify
+from flask_cors import CORS   # <-- add this import
 
+app = Flask(__name__)
+
+# ✅ Enable CORS for your frontend domain
+# ✅ Enable CORS (works for browser + Postman)
+CORS(
+    app,
+    resources={r"/*": {"origins": "*"}},   # allow all origins
+    methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"]
+)
 # NLTK stopwords
 def ensure_stopwords():
     try:
