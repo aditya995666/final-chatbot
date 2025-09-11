@@ -32,7 +32,7 @@ df['Intent'] = df['Intent'].replace({
     r'^Greeting\d*$': 'Greeting',
     r'^Welcome\d*$': 'Welcome'
 }, regex=True)
-
+# changes
 df['CleanedQuery'] = df['Query'].astype(str).apply(clean_text)
 
 responses = df.groupby('Intent')['Response'].first().to_dict()
@@ -81,9 +81,8 @@ def get_answer():
         intent = "Unknown"
     else:
         response = responses.get(intent, "Please ask me a correct question.")
-####
+
     return jsonify({"intent": intent, "answer": response})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=True)
-##
