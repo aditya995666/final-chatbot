@@ -4,6 +4,8 @@ import nltk
 from nltk.corpus import stopwords
 from sentence_transformers import SentenceTransformer, util
 from flask import Flask, request, jsonify
+from flask_cors import CORS   
+
 
 try:
     nltk.data.find('corpora/stopwords')
@@ -12,21 +14,20 @@ except LookupError:
 
 stop_words = set(stopwords.words('english'))
 
-# Text cleaning function
 def clean_text(text):
     text = (text or "").lower()
-    text = re.sub(r'[^\w\s]', '', text)     
-    text = re.sub(r'\d+', '', text)          
-    text = re.sub(r'\s+', ' ', text).strip() # remove extra spaces
+    text = re.sub(r'[^\w\s]', '', text)     # Remove punctuation
+    text = re.sub(r'\d+', '', text)          # Remove digits
+    text = re.sub(r'\s+', ' ', text).strip() # Remove extra spaces
     return ' '.join([w for w in text.split() if w not in stop_words])
 
 try:
-    df = pd.read_csv("Chatbot_dataset.csv")   #  CSV file
+    df = pd.read_csv("Chatbot_dataset.csv")   
 except FileNotFoundError:
-    raise Exception(" Chatbot_dataset.csv not found. Please upload it to your project folder.")
+    raise Exception("Chatbot_dataset.csv not found. Please upload it to your project folder.")
+
 
 df = df[~df['Intent'].str.startswith('Generated_Intent')]
-
 df['Intent'] = df['Intent'].replace({
     r'^Greeting\d*$': 'Greeting',
     r'^Welcome\d*$': 'Welcome'
@@ -38,14 +39,16 @@ responses = df.groupby('Intent')['Response'].first().to_dict()
 query_list = df['CleanedQuery'].tolist()
 intent_list = df['Intent'].tolist()
 
-print("Loading model please wait")
+print("Loading model, please wait...")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 query_embeddings = model.encode(query_list, convert_to_tensor=True)
-print(" Model loaded!")
+print("Model loaded!")
+
 
 app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})  
 
-# ✅ Home Route
+# Home route
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -55,10 +58,12 @@ def home():
         }
     })
 
+# Chatbot endpoint
 @app.route("/get_answer", methods=["POST"])
 def get_answer():
     data = request.json or {}
     user_query = str(data.get("query", "")).strip()
+    
     if not user_query:
         return jsonify({"intent": None, "answer": "Please enter a question."})
 
