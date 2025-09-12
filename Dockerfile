@@ -12,14 +12,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
  && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY requirements.txt .  
+
 # use CPU torch wheel
 RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
+# ✅ Copy app files + dataset
 COPY . .
+COPY Chatbot_dataset.csv .   # ensure dataset is in root folder
 
-# pre-cache model + stopwords (single line to avoid shell heredoc issues)
+# pre-cache model + stopwords
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2'); import nltk; nltk.download('stopwords'); print('Cache ready')"
 
 EXPOSE 8080
