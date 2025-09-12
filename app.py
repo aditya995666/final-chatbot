@@ -1,12 +1,14 @@
 import re
 import pandas as pd
 import nltk
+import requests
+from io import StringIO
 from nltk.corpus import stopwords
 from sentence_transformers import SentenceTransformer, util
 from flask import Flask, request, jsonify
 from flask_cors import CORS   
 
-##
+# NLTK stopwords
 try:
     nltk.data.find('corpora/stopwords')
 except LookupError:
@@ -14,25 +16,31 @@ except LookupError:
 
 stop_words = set(stopwords.words('english'))
 
+# Text cleaning
 def clean_text(text):
     text = (text or "").lower()
-    text = re.sub(r'[^\w\s]', '', text)     # Remove punctuation
-    text = re.sub(r'\d+', '', text)          # Remove digits
-    text = re.sub(r'\s+', ' ', text).strip() # Remove extra spaces
+    text = re.sub(r'[^\w\s]', '', text)     
+    text = re.sub(r'\d+', '', text)         
+    text = re.sub(r'\s+', ' ', text).strip()
     return ' '.join([w for w in text.split() if w not in stop_words])
 
-try:
-    df = pd.read_csv("Chatbot_dataset.csv")   
-except FileNotFoundError:
-    raise Exception("Chatbot_dataset.csv not found. Please upload it to your project folder.")
+# 🔹 Firebase Storage public URL (replace YOUR_TOKEN with actual token)
+firebase_url = "https://firebasestorage.googleapis.com/v0/b/vvsamajapp.firebasestorage.app/o/aitools%2FChatbot_dataset.csv?alt=media&token=348a65c7-3ced-4347-8aeb-d4fdc8ec0ec4"
 
-#
+try:
+    response = requests.get(firebase_url)
+    response.raise_for_status()
+    df = pd.read_csv(StringIO(response.text))
+except Exception as e:
+    raise Exception(f"Failed to load dataset from Firebase: {e}")
+
+# Data cleaning
 df = df[~df['Intent'].str.startswith('Generated_Intent')]
 df['Intent'] = df['Intent'].replace({
     r'^Greeting\d*$': 'Greeting',
     r'^Welcome\d*$': 'Welcome'
 }, regex=True)
-# changes
+
 df['CleanedQuery'] = df['Query'].astype(str).apply(clean_text)
 
 responses = df.groupby('Intent')['Response'].first().to_dict()
@@ -44,11 +52,10 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 query_embeddings = model.encode(query_list, convert_to_tensor=True)
 print("Model loaded!")
 
-
+# Flask app
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})  
 
-# Home route
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -58,7 +65,6 @@ def home():
         }
     })
 
-# Chatbot endpoint
 @app.route("/get_answer", methods=["POST"])
 def get_answer():
     data = request.json or {}
@@ -81,7 +87,7 @@ def get_answer():
         intent = "Unknown"
     else:
         response = responses.get(intent, "Please ask me a correct question.")
-########
+
     return jsonify({"intent": intent, "answer": response})
 
 if __name__ == "__main__":

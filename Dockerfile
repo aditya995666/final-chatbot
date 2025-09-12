@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 # ✅ Copy app files + dataset
 COPY . .
-COPY ./Chatbot_dataset.csv .   # ensure dataset is in root folder
+COPY Chatbot_dataset.csv .   # ensure dataset is in root folder
 
 # pre-cache model + stopwords
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2'); import nltk; nltk.download('stopwords'); print('Cache ready')"
