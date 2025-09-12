@@ -81,7 +81,7 @@ def get_answer():
         intent = "Unknown"
     else:
         response = responses.get(intent, "Please ask me a correct question.")
-
+########
     return jsonify({"intent": intent, "answer": response})
 
 if __name__ == "__main__":
