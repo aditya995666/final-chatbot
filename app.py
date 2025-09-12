@@ -24,8 +24,8 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text).strip()
     return ' '.join([w for w in text.split() if w not in stop_words])
 
-# 🔹 Firebase Storage public URL (replace YOUR_TOKEN with actual token)
-firebase_url = "https://firebasestorage.googleapis.com/v0/b/vvsamajapp.firebasestorage.app/o/aitools%2FChatbot_dataset.csv?alt=media&token=348a65c7-3ced-4347-8aeb-d4fdc8ec0ec4"
+# 🔹 Firebase Storage public URL (replace with your file link)
+firebase_url = "https://firebasestorage.googleapis.com/v0/b/vvsamajapp.appspot.com/o/aitools%2FChatbot_dataset.csv?alt=media&token=https://firebasestorage.googleapis.com/v0/b/vvsamajapp.firebasestorage.app/o/aitools%2FChatbot_dataset.csv?alt=media&token=d9d2d06c-faa7-4834-85b8-c34f044caafa"
 
 try:
     response = requests.get(firebase_url)
