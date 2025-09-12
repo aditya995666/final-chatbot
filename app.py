@@ -6,7 +6,7 @@ from sentence_transformers import SentenceTransformer, util
 from flask import Flask, request, jsonify
 from flask_cors import CORS   
 
-
+##
 try:
     nltk.data.find('corpora/stopwords')
 except LookupError:
