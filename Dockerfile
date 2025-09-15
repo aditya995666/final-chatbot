@@ -14,6 +14,7 @@ WORKDIR /app
 # Install native libraries for numpy/torch
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements and install dependencies
@@ -21,11 +22,17 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
+# Pre-download SentenceTransformer model
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+
+# Pre-download Firebase CSV
+RUN curl -o chatbot_dataset.csv "$FIREBASE_URL"
+
 # Copy app files
 COPY . .
 
-# Pre-download models and NLTK stopwords
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2'); import nltk; nltk.download('stopwords'); print('Cache ready')"
+# Pre-download NLTK stopwords
+RUN python -c "import nltk; nltk.download('stopwords')"
 
 # Expose Cloud Run port
 EXPOSE 8080
